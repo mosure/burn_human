@@ -148,7 +148,7 @@ def _run_case(
             _stack_phenotypes(model, phenotype_kwargs)
         ),
         f"{name}__pose_parameters": _to_cpu_tensor(pose_parameters),
-        f"{name}__blendshape_coeffs": _to_cpu_tensor(output["blendshape_coeffs"]),
+        f"{name}__blendshape_coeffs": _to_cpu_tensor(model.get_phenotype_blendshape_coefficients(**phenotype_kwargs).reshape(1, -1).reshape(1, -1)),
         f"{name}__rest_vertices": _to_cpu_tensor(output["rest_vertices"]),
         f"{name}__posed_vertices": _to_cpu_tensor(output["vertices"]),
         f"{name}__rest_bone_poses": _to_cpu_tensor(output["rest_bone_poses"]),
@@ -177,12 +177,12 @@ def export_reference(output_path: Path, seed: int) -> None:
         "texture_coordinates": _to_cpu_tensor(model.texture_coordinates),
         "vertex_bone_indices": _to_cpu_tensor(model.vertex_bone_indices),
         "vertex_bone_weights": _to_cpu_tensor(model.vertex_bone_weights),
-        "blendshapes": _to_f16(model.blendshapes),
+        "blendshapes": _to_f16(torch.einsum("nm,mvd->nvd", model.phenotype_blendshape_projection, model.blendshapes)),
         "blendshape_mask": _to_cpu_tensor(model.stacked_phenotype_blend_shapes_mask),
         "template_bone_heads": _to_cpu_tensor(model.template_bone_heads),
-        "bone_heads_blendshapes": _to_cpu_tensor(model.bone_heads_blendshapes),
+        "bone_heads_blendshapes": _to_cpu_tensor(torch.einsum("nm,mjd->njd", model.phenotype_blendshape_projection, model.bone_heads_blendshapes)),
         "template_bone_tails": _to_cpu_tensor(model.template_bone_tails),
-        "bone_tails_blendshapes": _to_cpu_tensor(model.bone_tails_blendshapes),
+        "bone_tails_blendshapes": _to_cpu_tensor(torch.einsum("nm,mjd->njd", model.phenotype_blendshape_projection, model.bone_tails_blendshapes)),
         "bone_rolls_rotmat": _to_cpu_tensor(model.bone_rolls_rotmat),
     }
 
@@ -206,7 +206,7 @@ def export_reference(output_path: Path, seed: int) -> None:
         "bone_labels": model.bone_labels,
         "bone_parents": model.bone_parents,
         "phenotype_labels": model.phenotype_labels,
-        "pose_parameterization": model.default_pose_parameterization,
+        "pose_parameterization": model.pose_parameterization,
         "phenotype_variations": PHENOTYPE_VARIATIONS,
         "macrodetail_keys": [
             z for detail_type, values in PHENOTYPE_VARIATIONS.items() for z in values

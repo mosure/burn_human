@@ -40,6 +40,7 @@ resolver = "2"
 
 [features]
 default = []
+usdc = ["dep:openusd"]
 
 [dependencies]
 burn_human_motion = { version = "0.2.0", path = "crates/burn_human_motion" }
@@ -52,6 +53,7 @@ anyhow = "1.0"
 bytemuck = { version = "1.18", features = ["derive"] }
 half = "2.4"
 
+openusd = { version = "0.9", optional = true }
 
 [dev-dependencies]
 criterion = "0.8"

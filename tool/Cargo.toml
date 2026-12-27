@@ -4,9 +4,18 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+default = []
+usdc = ["burn_human/usdc"]
+
 [[bin]]
 name = "import"
 path = "src/bin/import.rs"
+
+[[bin]]
+name = "export_usdc"
+path = "src/bin/export_usdc.rs"
+required-features = ["usdc"]
 
 [dependencies]
 burn_human = { path = ".." }
