@@ -8,6 +8,9 @@ pub mod model;
 pub mod motion;
 pub mod util;
 
+#[cfg(feature = "usdc")]
+pub mod export;
+
 use std::collections::HashMap;
 
 use crate::data::reference::{
@@ -361,6 +364,12 @@ impl AnnyBody {
 
     pub fn phenotype_evaluator(&self) -> &PhenotypeEvaluator {
         self.reference.phenotype_evaluator()
+    }
+
+	/// Export an evaluated `AnnyOutput` (native quads + 163-bone `UsdSkel` rig) to binary `.usdc`.
+    #[cfg(feature = "usdc")]
+    pub fn export_usdc(&self, output: &AnnyOutput, path: impl AsRef<std::path::Path>) -> Result<()> {
+        self.reference.export_usdc(output, path)
     }
 }
 

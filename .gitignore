@@ -8,3 +8,7 @@ out/
 tool/scripts/__pycache__/
 
 /.artifacts/
+
+assets/model/fullbody_default.meta.json
+assets/model/fullbody_default.safetensors
+*.usdc
